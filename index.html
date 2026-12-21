@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Season explorer</title>
+<meta name="claude:search" content="A five-level science game for students about why Earth has four seasons. Players move a tilted Earth around the Sun, answer how many seasons there are, put the seasons in order, compare daylight hours in summer and winter with a month slider, and finish with a true-or-false round. Bright space-themed quiz game, like an interactive classroom worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3d4a;--panel:#155062;--deep:#0a2a33;--ink:#f4f8f5;--soft:#c3dcdf;--sun:#ffb703;--spring:#7ed957;--summer:#ffd23f;--autumn:#f3722c;--winter:#9bd7ff;--ok:#5ee08a;--no:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(16px,calc(50% - 560px));background:var(--deep)}
+header h1{font:600 22px/1.1 Fredoka,sans-serif;margin:0;flex:1}
+#dots{display:flex;gap:6px}#dots i{width:12px;height:12px;border-radius:50%;background:#2f6e7e}#dots i.on{background:var(--sun)}
+#stars{font:600 20px Fredoka,sans-serif;color:var(--sun);background:#173f4b;padding:4px 14px;border-radius:99px}
+#stars.pop{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.35)}}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+#app{background:var(--panel);border-radius:28px;padding:clamp(18px,4vw,40px);box-shadow:0 0 0 6px #1d6375,0 20px 60px #0006}
+h2{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,sans-serif;margin:4px 0 10px}
+h3{font:600 22px/1.2 Fredoka,sans-serif;margin:0 0 12px}
+.lv{margin:0;color:var(--sun);font-weight:800}
+.lead{max-width:68ch;color:var(--soft);margin:0 0 20px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid #3b8597;background:#1d6375;padding:8px 16px;font-weight:700}
+button:hover:not(:disabled){background:#277489}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{cursor:default}
+.go{background:var(--sun);border-color:var(--sun);color:#3a2600;font:600 20px Fredoka,sans-serif;padding:10px 26px;margin-top:20px}
+.go:hover:not(:disabled){background:#ffc93c}
+.q{background:var(--deep);border-radius:20px;padding:18px;margin-top:18px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#06301a}
+.opts button.no{background:transparent;border-color:var(--no);color:var(--no);text-decoration:line-through}
+.why{margin:12px 0 0;color:var(--soft)}.why b{color:var(--ok)}
+.orbitwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.orbitwrap{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+.spot{cursor:pointer}.spot circle{fill:#ffffff18;stroke:var(--sun);stroke-width:2;stroke-dasharray:4 4}
+.spot:hover circle,.spot:focus circle{fill:#ffb70344}
+.spot:focus{outline:none}
+.info{background:var(--deep);border-radius:20px;padding:18px}
+.info .m{font:600 30px Fredoka,sans-serif;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border-radius:99px;padding:4px 12px;font-weight:800;color:#10262c;background:var(--c)}
+.count{color:var(--soft);font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{min-height:150px;border:3px dashed #3b8597;border-radius:20px;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;padding:10px}
+.slot>span{font:600 36px Fredoka,sans-serif;color:#3b8597}
+.slot.full{border:3px solid var(--c);background:var(--deep)}
+.slot svg,.seas svg{width:56px}
+.slot small{color:var(--soft)}
+.pool{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.seas{display:flex;align-items:center;gap:8px;border-color:var(--c);font-size:19px;padding:6px 18px 6px 8px}
+.seas svg{width:40px}
+.seas.used{opacity:.25}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.daygrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.daygrid{grid-template-columns:minmax(0,1fr)}}
+.scene{border-radius:20px;overflow:hidden;background:var(--deep)}
+input[type=range]{width:100%;accent-color:var(--sun);height:44px}
+.bar{display:flex;height:40px;border-radius:12px;overflow:hidden;font-weight:800;font-size:14px}
+.bar div{display:grid;place-items:center;white-space:nowrap;overflow:hidden;transition:width .3s}
+.bar .d{background:var(--summer);color:#3a2600}.bar .n{background:#06161b;color:var(--soft)}
+.big{font:600 30px/1.1 Fredoka,sans-serif;margin:8px 0}
+.note{font-size:14px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--deep);border-radius:18px;padding:14px;display:grid;gap:10px;border:2px solid transparent}
+.card p{margin:0;font-weight:700}
+.card .row{display:flex;gap:8px}.card .row button{flex:1}
+.card.ok{border-color:var(--ok)}
+.card .row button.ok{background:var(--ok);border-color:var(--ok);color:#06301a}
+.card .row button.no{border-color:var(--no);color:var(--no);background:transparent}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:0;list-style:none}
+.facts li{background:var(--deep);border-radius:18px;padding:14px;border-top:6px solid var(--c)}
+.facts b{display:block;font:600 19px Fredoka,sans-serif;margin-bottom:4px}
+.score{font:600 clamp(48px,9vw,80px)/1 Fredoka,sans-serif;color:var(--sun);margin:10px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Season explorer</h1><div id="dots" aria-label="Progress"></div><div id="stars" aria-live="polite">★ 0</div></header>
+<main><div id="app"><h2>Why do we have four seasons?</h2><p class="lead">Loading the game…</p></div></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const TOTAL=17;
+let S={lvl:0,score:0,base:0};
+const app=$('#app');
+const NAME={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'};
+const MON={spring:'March – May',summer:'June – August',autumn:'September – November',winter:'December – February'};
+const ICON={
+spring:`<svg viewBox="-20 -20 40 40"><g fill="#ff8fc7">${[0,72,144,216,288].map(r=>`<circle cy="-9" r="7" transform="rotate(${r})"/>`).join('')}</g><circle r="6" fill="#ffd23f"/></svg>`,
+summer:`<svg viewBox="-20 -20 40 40"><g stroke="#ffb703" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r=>`<line y1="-12" y2="-18" transform="rotate(${r})"/>`).join('')}</g><circle r="9" fill="#ffd23f"/></svg>`,
+autumn:`<svg viewBox="-20 -20 40 40"><path d="M0 16C-14 6-14-8 0-17C14-8 14 6 0 16Z" fill="#f3722c"/><path d="M0 18V-12" stroke="#8a3b12" stroke-width="2"/></svg>`,
+winter:`<svg viewBox="-20 -20 40 40"><g stroke="#9bd7ff" stroke-width="3" stroke-linecap="round">${[0,60,120].map(r=>`<line y1="-16" y2="16" transform="rotate(${r})"/><line x1="-5" y1="-11" x2="0" y2="-15" transform="rotate(${r})"/><line x1="5" y1="-11" x2="0" y2="-15" transform="rotate(${r})"/>`).join('')}</g></svg>`};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function header(){
+  $('#dots').innerHTML=[1,2,3,4,5].map(i=>`<i class="${S.lvl>=i?'on':''}"></i>`).join('');
+  $('#stars').textContent=`★ ${S.score}`;
+}
+function star(){S.score++;header();const s=$('#stars');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+function go(n){S.lvl=n;S.base=S.score;render();window.scrollTo({top:0,behavior:'smooth'})}
+function next(box,label){const b=document.createElement('button');b.className='go';b.textContent=label||'Next level →';b.onclick=()=>go(S.lvl+1);box.append(b);b.scrollIntoView({behavior:'smooth',block:'center'})}
+function frame(k,t,p){app.innerHTML=`<p class="lv">Level ${k} of 5</p><h2>${t}</h2><p class="lead">${p}</p><div id="body"></div>`;return $('#body')}
+function ask(box,q,opts,ok,why,done){
+  const d=document.createElement('div');d.className='q';
+  d.innerHTML=`<h3>${q}</h3><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div><p class="why" hidden></p>`;
+  box.append(d);let miss=0,fin=0;
+  d.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    if(fin)return;
+    if(+b.dataset.i===ok){fin=1;b.classList.add('ok');if(!miss)star();const w=d.querySelector('.why');w.hidden=false;w.innerHTML=(miss?'That’s it! ':'<b>Correct! +1 star.</b> ')+why;done&&done()}
+    else{miss=1;b.classList.add('no');b.disabled=true}
+  });
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* drawing */
+const SKY=Array.from({length:40},(_,i)=>[(i*137)%600,((i*71)%380)-24,(i%3)+1]);
+function earth(x,y,r){
+  const a=Math.atan2(y-170,x-300)*180/Math.PI;
+  return `<g transform="translate(${x},${y})">
+  <circle r="${r}" fill="#2a7fd4"/>
+  <ellipse cx="${-r*.3}" cy="${-r*.3}" rx="${r*.35}" ry="${r*.22}" fill="#5cb85c"/><ellipse cx="${r*.35}" cy="${r*.25}" rx="${r*.25}" ry="${r*.3}" fill="#5cb85c"/>
+  <path d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z" fill="#04121a" opacity=".6" transform="rotate(${a})"/>
+  <g transform="rotate(23.5)"><line y1="${-r-16}" y2="${r+16}" stroke="#fff" stroke-width="2.5"/><ellipse rx="${r}" ry="${r*.2}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 3"/><text y="${-r-20}" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">N</text></g></g>`;
+}
+function sun(){return `<circle cx="300" cy="170" r="62" fill="#ffb703" opacity=".2"/><circle cx="300" cy="170" r="44" fill="#ffc93c"/><text x="300" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#6b3d00">Sun</text>`}
+const POS=[
+ {m:'June',x:80,y:170,n:'summer',s:'winter',t:'The northern half of Earth leans <b>toward</b> the Sun. Sunlight hits it more directly and the days are long.'},
+ {m:'September',x:300,y:292,n:'autumn',s:'spring',t:'Neither half leans toward the Sun. Day and night are about 12 hours each, everywhere on Earth.'},
+ {m:'December',x:520,y:170,n:'winter',s:'summer',t:'The northern half leans <b>away</b> from the Sun. Sunlight comes in at a low slant and the days are short.'},
+ {m:'March',x:300,y:48,n:'spring',s:'autumn',t:'Neither half leans toward the Sun. Day and night are about 12 hours each, everywhere on Earth.'}];
+
+/* levels */
+function L0(){
+  app.innerHTML=`<div class="hero"><div><h2>Why do we have four seasons?</h2><p class="lead">Our planet is tilted! Travel around the Sun with Earth and find out how that tilt gives us spring, summer, autumn and winter — and why summer days are long and winter days are short.</p><p class="lead">5 short levels. Earn a star for every answer you get right the first time.</p><button class="go" id="st">Start the game →</button></div>
+  <svg viewBox="0 -24 600 384" aria-label="Earth going around the Sun">${SKY.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r/2}" fill="#fff" opacity=".5"/>`).join('')}<ellipse cx="300" cy="170" rx="220" ry="122" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="6 6"/>${sun()}${POS.map(p=>earth(p.x,p.y,24)).join('')}</svg></div>`;
+  $('#st').onclick=()=>go(1);
+}
+function L1(){
+  const b=frame(1,'The tilted Earth','Earth spins on an invisible line called its <b>axis</b>. The axis is tilted, and it always leans the same way while Earth travels around the Sun. One trip around the Sun takes one year. Tap the dashed circles to move Earth through the year.');
+  b.innerHTML=`<div class="orbitwrap"><svg id="orb" viewBox="0 -24 600 384" role="group" aria-label="Earth's orbit"></svg><div class="info" id="info"></div></div><p class="count" id="cnt"></p><div id="q1"></div>`;
+  let cur=0,asked=0;const seen=new Set([0]);
+  const draw=()=>{
+    const p=POS[cur];
+    $('#orb').innerHTML=SKY.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r/2}" fill="#fff" opacity=".5"/>`).join('')+
+    `<ellipse cx="300" cy="170" rx="220" ry="122" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="6 6"/>
+    <line x1="300" y1="170" x2="${p.x}" y2="${p.y}" stroke="#ffd23f" stroke-width="14" opacity=".3"/>`+sun()+
+    POS.map((q,i)=>i===cur?'':`<g class="spot" data-i="${i}" tabindex="0" role="button" aria-label="Move Earth to ${q.m}"><circle cx="${q.x}" cy="${q.y}" r="22"/><text x="${q.x}" y="${q.y+44}" text-anchor="middle" fill="#c3dcdf" font-size="15" font-weight="700">${q.m}</text></g>`).join('')+
+    earth(p.x,p.y,32)+`<text x="${p.x}" y="${p.y+66}" text-anchor="middle" fill="#ffd23f" font-size="17" font-weight="800">${p.m}</text>`;
+    $('#info').innerHTML=`<p class="m">${p.m}</p><p style="margin:0">${p.t}</p><div class="chips"><span class="chip" style="--c:var(--${p.n})">North: ${NAME[p.n]}</span><span class="chip" style="--c:var(--${p.s})">South: ${NAME[p.s]}</span></div>`;
+    $('#cnt').textContent=seen.size<4?`Places visited: ${seen.size} of 4 — keep moving Earth!`:'You visited all four places. Notice: the axis always leans the same way!';
+    if(seen.size===4&&!asked){asked=1;ask($('#q1'),'How much is Earth’s axis tilted?',['0° — standing straight up','About 23.5°','About 45°','90° — lying on its side'],1,'Earth is tilted about 23.5°. This tilt is the reason we have seasons.',()=>next(b))}
+  };
+  const pick=e=>{const g=e.target.closest('[data-i]');if(!g)return;cur=+g.dataset.i;seen.add(cur);draw();const f=$('#orb [data-i="'+((cur+1)%4)+'"]');f&&e.type==='keydown'&&f.focus()};
+  $('#orb').onclick=pick;$('#orb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+  draw();
+}
+function L2(){
+  const b=frame(2,'How many seasons?','Many places on Earth have seasons that change through the year. Let’s count them, and find out what really causes them.');
+  ask(b,'How many seasons are there in one year?',['2','3','4','6'],2,'There are <b>4 seasons</b>: spring, summer, autumn (also called fall) and winter.',()=>
+    ask(b,'What causes the seasons?',['Earth’s tilt as it travels around the Sun','Earth getting closer to and farther from the Sun','The Moon blocking sunlight','Clouds covering the Sun'],0,'The tilt changes how directly sunlight hits each half of Earth. Fun fact: Earth is actually <b>closest</b> to the Sun in early January — that’s winter in the north!',()=>next(b)));
+}
+function L3(){
+  const b=frame(3,'Seasons in order','The seasons always come in the same order, and the cycle repeats every year. Start with <b>spring</b> and tap the seasons in the right order.');
+  const order=['spring','summer','autumn','winter'];
+  b.innerHTML=`<div class="slots">${order.map((s,i)=>`<div class="slot" id="sl${i}"><span>${i+1}</span></div>`).join('')}</div><div class="pool" id="pool">${shuffle([...order]).map(s=>`<button class="seas" data-s="${s}" style="--c:var(--${s})">${ICON[s]}<span>${NAME[s]}</span></button>`).join('')}</div><p class="why" id="ow" aria-live="polite"></p><div id="q3"></div>`;
+  let k=0,miss=0;
+  $('#pool').onclick=e=>{
+    const t=e.target.closest('.seas');if(!t||t.disabled||k>3)return;
+    if(t.dataset.s===order[k]){
+      const s=order[k],sl=$('#sl'+k);sl.innerHTML=`${ICON[s]}<b>${NAME[s]}</b><small>${MON[s]}</small>`;sl.classList.add('full');sl.style.setProperty('--c',`var(--${s})`);
+      t.disabled=true;t.classList.add('used');k++;$('#ow').textContent='';
+      if(k===4){if(!miss)star();$('#ow').innerHTML=(miss?'You got it! ':'<b>Perfect order! +1 star.</b> ')+'After winter, spring comes again. The months are for the northern half of Earth — in the southern half they are swapped (December is summer there).';
+        ask($('#q3'),'Which season comes right after autumn?',['Spring','Summer','Winter'],2,'Autumn leaves fall, then the cold of winter arrives.',()=>next(b))}
+    }else{miss=1;t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');$('#ow').textContent='Not yet — which season comes next?'}
+  };
+}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SEASON_OF=m=>m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';
+function dayInfo(m){
+  const doy=[17,47,79,105,135,172,198,228,265,288,318,355][m];
+  const dec=23.44*Math.sin(2*Math.PI*(doy-81)/365)*Math.PI/180,lat=40*Math.PI/180;
+  return{h:24/Math.PI*Math.acos(-Math.tan(lat)*Math.tan(dec)),alt:50+dec*180/Math.PI};
+}
+const fmt=h=>{let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return `${H} h ${M} min`};
+function L4(){
+  const b=frame(4,'Daylight in summer and winter','The tilt also changes how long the Sun stays in the sky. Slide through the months and watch the daylight change.');
+  b.innerHTML=`<div class="daygrid"><div class="scene"><svg id="sc" viewBox="0 0 400 210" aria-label="Sun at noon"></svg></div>
+  <div><label for="mo"><b>Month</b></label><input type="range" id="mo" min="0" max="11" value="5"><p class="big" id="mname"></p><div class="bar"><div class="d" id="bd"></div><div class="n" id="bn"></div></div><p id="mtxt"></p><p class="note">Hours for a city about 40° north of the equator, like Madrid, Beijing or New York.</p></div></div>
+  <h3 style="margin-top:28px">Summer or winter? Sort each card.</h3><div class="cards" id="cards"></div><div id="q4"></div>`;
+  const upd=()=>{
+    const m=+$('#mo').value,{h,alt}=dayInfo(m),s=SEASON_OF(m),y=180-alt/90*150,x=200;
+    $('#mname').innerHTML=`${MONTHS[m]} <span class="chip" style="--c:var(--${s});font:800 15px Nunito,sans-serif;vertical-align:middle">${NAME[s]}</span>`;
+    $('#bd').style.width=(h/24*100)+'%';$('#bd').textContent=fmt(h)+' day';$('#bn').style.width=((24-h)/24*100)+'%';$('#bn').textContent=fmt(24-h)+' night';
+    $('#mtxt').innerHTML=h>13?'Long days and short nights. The Sun climbs <b>high</b> at noon.':h<11?'Short days and long nights. The Sun stays <b>low</b> in the sky.':'Day and night are almost equal — about 12 hours each.';
+    const sky=h>13?'#4fb3e8':h<11?'#2a5f86':'#3d8bc0';
+    $('#sc').innerHTML=`<rect width="400" height="210" fill="${sky}"/><path d="M20 180Q200 ${180-2*(alt/90*150)} 380 180" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="${x}" y1="${y}" x2="${x}" y2="180" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2 4"/><text x="${x+40}" y="${(y+180)/2}" fill="#fff" font-size="14" font-weight="800">${Math.round(alt)}° high</text>
+    <circle cx="${x}" cy="${y}" r="24" fill="#ffd23f" opacity=".35"/><circle cx="${x}" cy="${y}" r="16" fill="#ffd23f"/>
+    <rect y="180" width="400" height="30" fill="${s==='winter'?'#e8f4fb':s==='autumn'?'#b8752f':'#4f9a3b'}"/><text x="14" y="24" fill="#fff" font-size="14" font-weight="800">The Sun at noon in ${MONTHS[m]}</text>`;
+  };
+  $('#mo').oninput=upd;upd();
+  const C=shuffle([['Long days, short nights','S'],['Short days, long nights','W'],['The Sun climbs high at noon','S'],['The Sun stays low in the sky','W'],['About 15 hours of daylight','S'],['About 9 hours of daylight','W']]);
+  $('#cards').innerHTML=C.map(([t,a],i)=>`<div class="card" data-a="${a}"><p>${t}</p><div class="row"><button data-v="S">Summer</button><button data-v="W">Winter</button></div></div>`).join('');
+  let done=0;
+  $('#cards').onclick=e=>{
+    const bt=e.target.closest('button');if(!bt)return;const c=bt.closest('.card');if(c.classList.contains('ok'))return;
+    if(bt.dataset.v===c.dataset.a){c.classList.add('ok');bt.classList.add('ok');c.querySelectorAll('button').forEach(x=>x.disabled=true);if(!c.dataset.miss)star();
+      if(++done===C.length)ask($('#q4'),'Which day has the most daylight in the northern half of Earth?',['About June 21','About December 21','About March 20','Every day is the same'],0,'June 21 is the <b>summer solstice</b>, the longest day. December 21 is the <b>winter solstice</b>, the shortest day.',()=>next(b))}
+    else{c.dataset.miss=1;bt.classList.add('no');bt.disabled=true}
+  };
+}
+function L5(){
+  const b=frame(5,'True or false?','Last level! Decide if each sentence is true or false.');
+  const T=[
+   ['Earth’s axis is tilted about 23.5 degrees.',1,'Yes — that tilt gives us the seasons.'],
+   ['We have summer because Earth is closest to the Sun.',0,'False. Earth is closest to the Sun in January, when it is winter in the north. The tilt is what matters.'],
+   ['When it is summer in the northern half of Earth, it is winter in the southern half.',1,'True. When one half leans toward the Sun, the other half leans away.'],
+   ['In winter, sunlight hits the ground at a low slant, so it is spread out and weaker.',1,'True. Low, slanted sunlight warms the ground less, and the days are shorter too.'],
+   ['Earth’s axis flips to point the other way every six months.',0,'False. The axis always points the same way in space. Earth moving around the Sun changes which half leans toward it.']];
+  const chain=i=>i===T.length?next(b,'See my score →'):ask(b,`${i+1}. ${T[i][0]}`,['True','False'],T[i][1]?0:1,T[i][2],()=>chain(i+1));
+  chain(0);
+}
+function L6(){
+  const p=S.score/TOTAL,msg=p>=.9?'Season superstar!':p>=.6?'Great job, explorer!':'Nice try — play again to earn more stars!';
+  app.innerHTML=`<h2>${msg}</h2><p class="score">★ ${S.score} / ${TOTAL}</p><p class="lead">Here is what you learned:</p>
+  <ul class="facts">
+  <li style="--c:var(--sun)"><b>Earth is tilted</b>Its axis leans about 23.5° and always points the same way in space.</li>
+  <li style="--c:var(--spring)"><b>4 seasons</b>Spring, summer, autumn (fall) and winter. One cycle takes one year.</li>
+  <li style="--c:var(--summer)"><b>Summer</b>Your half of Earth leans toward the Sun: direct sunlight, long days, short nights.</li>
+  <li style="--c:var(--winter)"><b>Winter</b>Your half leans away: slanted sunlight, short days, long nights.</li>
+  <li style="--c:var(--autumn)"><b>Spring and autumn</b>Neither half leans toward the Sun: day and night are about 12 hours each.</li>
+  <li style="--c:var(--soft)"><b>Not distance!</b>Earth is closest to the Sun in January. North and south have opposite seasons.</li>
+  </ul><button class="go" id="again">Play again</button>`;
+  $('#again').onclick=()=>{S.score=0;go(0)};
+}
+const LV=[L0,L1,L2,L3,L4,L5,L6];
+function render(){header();LV[S.lvl]()}
+const h=window.claude?.hot;
+h?.snapshot(()=>({lvl:S.lvl,score:S.base}));
+const start=d=>{if(d&&typeof d.lvl==='number'&&LV[d.lvl]){S.lvl=d.lvl;S.score=S.base=d.score|0}render()};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body></html>
