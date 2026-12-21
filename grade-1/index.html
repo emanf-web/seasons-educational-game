@@ -87,7 +87,7 @@ function earth(r,tilt){return `<g><circle r="${r}" fill="#2a8be0"/><path d="M${-
 const sunSvg=(x,y,r)=>`<g transform="translate(${x},${y})"><g stroke="#ffb000" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line y1="${r+6}" y2="${r+18}" transform="rotate(${a})"/>`).join('')}</g><circle r="${r}" fill="#ffcf2e"/><circle cx="-8" cy="-4" r="3" fill="#14324a"/><circle cx="8" cy="-4" r="3" fill="#14324a"/><path d="M-9 7q9 8 18 0" stroke="#14324a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
 
 /* voice */
-function say(t){if(!S.voice)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.rate=.85;u.lang='en-US';s.speak(u)}catch(e){}}
+function say(t){if(!S.voice)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.rate=.8;u.lang='en-US';s.speak(u)}catch(e){}}
 function sayBtn(t){return `<p class="say"><button aria-label="Hear it" data-say="${t.replace(/"/g,'&quot;')}">${SPK}</button><span>${t}</span></p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){const v=S.voice;S.voice=true;say(b.dataset.say);S.voice=v}});
 function voiceBtn(){$('#voice').innerHTML=SPK.replace(/#14324a/g,'#fff')+(S.voice?'Read to me: on':'Read to me: off');$('#voice').setAttribute('aria-pressed',S.voice)}
@@ -114,28 +114,28 @@ function win(id){
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const GAMES=[
- {id:'tilt',t:'The tilted Earth',c:'#8fd3ff',pic:`<svg viewBox="-50 -50 100 100">${earth(30,23.5)}</svg>`},
- {id:'count',t:'How many seasons?',c:'#ffe27a',pic:`<svg viewBox="-50 -50 100 100"><text y="22" text-anchor="middle" font-size="70" font-weight="600" fill="#14324a" font-family="Fredoka">4</text></svg>`},
- {id:'order',t:'Seasons in order',c:'#a6e58b',pic:P.spring},
- {id:'day',t:'Long day, short day',c:'#ffc58f',pic:`<svg viewBox="-50 -50 100 100">${sunSvg(0,0,22)}</svg>`},
+ {id:'tilt',t:'The Earth leans',c:'#8fd3ff',pic:`<svg viewBox="-50 -50 100 100">${earth(30,23.5)}</svg>`},
+ {id:'count',t:'How many?',c:'#ffe27a',pic:`<svg viewBox="-50 -50 100 100"><text y="22" text-anchor="middle" font-size="70" font-weight="600" fill="#14324a" font-family="Fredoka">4</text></svg>`},
+ {id:'order',t:'What comes next?',c:'#a6e58b',pic:P.spring},
+ {id:'day',t:'Day and night',c:'#ffc58f',pic:`<svg viewBox="-50 -50 100 100">${sunSvg(0,0,22)}</svg>`},
  {id:'match',t:'Which season?',c:'#d9ecff',pic:P.winter}];
 
 /* screens */
 function home(){
   const n=Object.keys(S.done).length;
-  app.innerHTML=`<div class="hero"><div><h2>My four seasons</h2>${sayBtn(n===5?'You are a season star! Play any game again.':'Pick a game. Play them in any order!')}<p style="margin:0;font-size:24px">Stars: ${n} of 5</p></div>
+  app.innerHTML=`<div class="hero"><div><h2>My four seasons</h2>${sayBtn(n===5?'You are a season star!':'Pick a game!')}<p style="margin:0;font-size:24px">Stars: ${n} of 5</p></div>
   <svg viewBox="0 0 400 220" aria-hidden="true">${sunSvg(110,110,46)}<g transform="translate(300,110)">${earth(52,23.5)}</g></svg></div>
   <div class="menu">${GAMES.map(g=>`<button class="tile" data-g="${g.id}" style="--c:${g.c}">${S.done[g.id]?`<span class="st">${STAR}</span>`:''}${g.pic}<span>${g.t}</span></button>`).join('')}</div>`;
   app.querySelector('.menu').onclick=e=>{const b=e.target.closest('[data-g]');b&&show(b.dataset.g)};
 }
 const POS=[
- {x:90,y:140,s:'summer',t:'Our side leans <b>toward</b> the Sun. It is <b>summer</b>. Hot and sunny!'},
- {x:300,y:250,s:'autumn',t:'Now it is <b>autumn</b>. Leaves fall from the trees.'},
- {x:510,y:140,s:'winter',t:'Our side leans <b>away</b> from the Sun. It is <b>winter</b>. Cold!'},
- {x:300,y:40,s:'spring',t:'Now it is <b>spring</b>. Flowers grow!'}];
+ {x:90,y:140,s:'summer',t:'We lean to the Sun. <b>Summer!</b> Hot!'},
+ {x:300,y:250,s:'autumn',t:'<b>Autumn!</b> Leaves fall.'},
+ {x:510,y:140,s:'winter',t:'We lean away from the Sun. <b>Winter!</b> Cold!'},
+ {x:300,y:40,s:'spring',t:'<b>Spring!</b> Flowers grow.'}];
 const G={
 tilt(){
-  app.innerHTML=`<h2>The tilted Earth</h2>${sayBtn('The Earth is tilted. It leans to one side. Tap the button to move the Earth around the Sun.')}
+  app.innerHTML=`<h2>The Earth leans</h2>${sayBtn('The Earth is tilted. Tilted means it leans. Tap the button. The Earth goes around the Sun.')}
   <div class="orbit"><svg id="orb" viewBox="0 -10 600 320"></svg><div class="side" id="side"></div></div><button class="go" id="mv">Move the Earth</button><div id="q"></div>`;
   let i=0,moves=0;
   const draw=()=>{const p=POS[i];
@@ -143,40 +143,40 @@ tilt(){
     $('#side').style.setProperty('--c',`var(--${p.s})`);$('#side').innerHTML=P[p.s]+`<p style="margin:6px 0 0">${p.t}</p>`;};
   draw();
   $('#mv').onclick=()=>{i=(i+1)%4;moves++;draw();say(POS[i].t);
-    if(moves===4){$('#mv').hidden=true;ask($('#q'),'Which Earth is tilted, like ours?',shuffle([{t:'Straight',pic:`<svg viewBox="-50 -50 100 100">${earth(32,0)}</svg>`},{t:'Tilted',ok:1,yes:'Yes! The Earth is tilted. That is why we have seasons!',pic:`<svg viewBox="-50 -50 100 100">${earth(32,23.5)}</svg>`}]),()=>win('tilt'))}};
+    if(moves===4){$('#mv').hidden=true;ask($('#q'),'Which Earth leans?',shuffle([{t:'Straight up',pic:`<svg viewBox="-50 -50 100 100">${earth(32,0)}</svg>`},{t:'Leans',ok:1,yes:'Yes! The Earth leans. So we get seasons!',pic:`<svg viewBox="-50 -50 100 100">${earth(32,23.5)}</svg>`}]),()=>win('tilt'))}};
 },
 count(){
-  app.innerHTML=`<h2>How many seasons?</h2>${sayBtn('Tap each card to count the seasons.')}<div class="slots" id="cs">${ORDER.map((s,i)=>`<button class="slot" data-i="${i}"><b>?</b></button>`).join('')}</div><div id="q"></div>`;
+  app.innerHTML=`<h2>How many?</h2>${sayBtn('Tap the cards. Count with me!')}<div class="slots" id="cs">${ORDER.map((s,i)=>`<button class="slot" data-i="${i}"><b>?</b></button>`).join('')}</div><div id="q"></div>`;
   let n=0;
   $('#cs').onclick=e=>{const b=e.target.closest('.slot');if(!b||b.classList.contains('full'))return;const s=ORDER[+b.dataset.i];n++;
     b.classList.add('full');b.style.setProperty('--c',`var(--${s})`);b.innerHTML=`${P[s]}<span><b style="font-size:40px;color:#14324a">${n}</b> ${NAME[s]}</span>`;say(`${n}. ${NAME[s]}`);
-    if(n===4)setTimeout(()=>ask($('#q'),'How many seasons are there?',[2,3,4,5].map(k=>({t:k,num:1,ok:k===4,yes:'Yes! There are 4 seasons: spring, summer, autumn and winter.'})),()=>win('count')),1200)};
+    if(n===4)setTimeout(()=>ask($('#q'),'How many seasons?',[2,3,4,5].map(k=>({t:k,num:1,ok:k===4,yes:'Yes! 4 seasons!'})),()=>win('count')),1200)};
 },
 order(){
-  app.innerHTML=`<h2>Seasons in order</h2>${sayBtn('Spring comes first. What comes next? Tap the seasons in order.')}<div class="slots">${ORDER.map((s,i)=>`<div class="slot" id="o${i}"><b>${i+1}</b></div>`).join('')}</div><div class="opts" id="pool">${shuffle([...ORDER]).map(s=>`<button class="opt" data-s="${s}" style="--c:var(--${s})">${P[s]}<span>${NAME[s]}</span></button>`).join('')}</div><p class="msg" aria-live="polite"></p>`;
+  app.innerHTML=`<h2>What comes next?</h2>${sayBtn('Spring is first. What comes next? Tap it!')}<div class="slots">${ORDER.map((s,i)=>`<div class="slot" id="o${i}"><b>${i+1}</b></div>`).join('')}</div><div class="opts" id="pool">${shuffle([...ORDER]).map(s=>`<button class="opt" data-s="${s}" style="--c:var(--${s})">${P[s]}<span>${NAME[s]}</span></button>`).join('')}</div><p class="msg" aria-live="polite"></p>`;
   let k=0,miss=0;
   $('#pool').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.hidden)return;
     if(b.dataset.s===ORDER[k]){const s=ORDER[k],sl=$('#o'+k);sl.classList.add('full');sl.style.setProperty('--c',`var(--${s})`);sl.innerHTML=P[s]+NAME[s];b.hidden=true;miss=0;
       app.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));k++;
       if(k<4){app.querySelector('.msg').textContent=NAME[s]+'! What comes next?';say(NAME[s]+'! What comes next?')}
-      else{app.querySelector('.msg').textContent='Spring, summer, autumn, winter. Then spring again!';say('Yes! Spring, summer, autumn, winter. Then spring comes again!');setTimeout(()=>win('order'),2600)}}
+      else{app.querySelector('.msg').textContent='Spring, summer, autumn, winter!';say('Yes! Spring, summer, autumn, winter. Then spring again!');setTimeout(()=>win('order'),2600)}}
     else{wrong(b,app);if(++miss>1)app.querySelector(`#pool [data-s="${ORDER[k]}"]`).classList.add('hint')}};
 },
 day(){
   const blk=d=>Array.from({length:24},(_,i)=>`<i class="${i<d?'d':'n'}"></i>`).join('');
-  app.innerHTML=`<h2>Long day, short day</h2>${sayBtn('Each box is one hour. Yellow is daytime. Dark blue is night.')}
+  app.innerHTML=`<h2>Day and night</h2>${sayBtn('Yellow is day. Blue is night. Which has more yellow?')}
   <div class="days">
-   <div class="day" style="--c:var(--summer)"><h3>Summer</h3><svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#7fd0ff"/><path d="M20 110Q150-40 280 110" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>${sunSvg(150,36,20)}<rect y="105" width="300" height="15" fill="#6fcf4a"/></svg><div class="blocks">${blk(15)}</div><p><b>Long days</b>, short nights. The Sun is <b>high</b>.</p></div>
-   <div class="day" style="--c:var(--winter)"><h3>Winter</h3><svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#5b8fbf"/><path d="M60 110Q150 40 240 110" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>${sunSvg(150,78,20)}<rect y="105" width="300" height="15" fill="#f2faff"/></svg><div class="blocks">${blk(9)}</div><p><b>Short days</b>, long nights. The Sun is <b>low</b>.</p></div>
+   <div class="day" style="--c:var(--summer)"><h3>Summer</h3><svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#7fd0ff"/><path d="M20 110Q150-40 280 110" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>${sunSvg(150,36,20)}<rect y="105" width="300" height="15" fill="#6fcf4a"/></svg><div class="blocks">${blk(15)}</div><p><b>Long day.</b> Short night.</p></div>
+   <div class="day" style="--c:var(--winter)"><h3>Winter</h3><svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#5b8fbf"/><path d="M60 110Q150 40 240 110" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>${sunSvg(150,78,20)}<rect y="105" width="300" height="15" fill="#f2faff"/></svg><div class="blocks">${blk(9)}</div><p><b>Short day.</b> Long night.</p></div>
   </div><div id="q"></div>`;
-  setTimeout(()=>ask($('#q'),'Which season has long days?',[{t:'Summer',c:'var(--summer)',pic:P.summer,ok:1,yes:'Yes! Summer has long days.'},{t:'Winter',c:'var(--winter)',pic:P.winter}],()=>
-    ask($('#q'),'Which season has long nights?',[{t:'Summer',c:'var(--summer)',pic:P.summer},{t:'Winter',c:'var(--winter)',pic:P.winter,ok:1,yes:'Yes! Winter has long nights and short days.'}],()=>win('day'))),3500);
+  setTimeout(()=>ask($('#q'),'Which one has a long day?',[{t:'Summer',c:'var(--summer)',pic:P.summer,ok:1,yes:'Yes! Summer! Long day.'},{t:'Winter',c:'var(--winter)',pic:P.winter}],()=>
+    ask($('#q'),'Which one has a long night?',[{t:'Summer',c:'var(--summer)',pic:P.summer},{t:'Winter',c:'var(--winter)',pic:P.winter,ok:1,yes:'Yes! Winter! Long night.'}],()=>win('day'))),3500);
 },
 match(){
   app.innerHTML=`<h2>Which season?</h2><div id="q"></div>`;
-  const R=shuffle([['It is cold. I make a snowman.','winter'],['Flowers grow. Baby birds hatch.','spring'],['It is hot. I swim in the sea.','summer'],['Leaves turn orange and fall.','autumn']]);
+  const R=shuffle([['It is cold. I make a snowman.','winter'],['Flowers grow.','spring'],['It is hot. I swim.','summer'],['Leaves fall down.','autumn']]);
   const round=i=>{if(i===4)return win('match');const q=$('#q');q.innerHTML='';
-    ask(q,`${i+1} of 4. ${R[i][0]}`,ORDER.map(s=>({t:NAME[s],c:`var(--${s})`,pic:P[s],ok:s===R[i][1],yes:`Yes! ${NAME[R[i][1]]}!`})),()=>round(i+1))};
+    ask(q,R[i][0],ORDER.map(s=>({t:NAME[s],c:`var(--${s})`,pic:P[s],ok:s===R[i][1],yes:`Yes! ${NAME[R[i][1]]}!`})),()=>round(i+1))};
   round(0);
 }};
 voiceBtn();
