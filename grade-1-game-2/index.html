@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Season fun</title>
+<meta name="claude:search" content="A second easy picture game for grade one about the four seasons. Children lean the tilted Earth toward or away from the Sun, spin a season circle, flip cards to find matching pairs, pick what to wear in each season, and compare a light summer bedtime sky with a dark winter one. Big buttons, bright colours and a read-aloud voice, like a picture book memory game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#3fb6f2;--deep:#1673b8;--ink:#14324a;--card:#fff;--sun:#ffc21a;--spring:#6fcf4a;--summer:#ffcf2e;--autumn:#f57c2b;--winter:#8fd3ff;--ok:#2fbf62;--no:#f0524f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:22px/1.35 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(14px,calc(50% - 560px));background:var(--deep);color:#fff}
+header h1{font:600 24px/1 Fredoka,sans-serif;margin:0;flex:1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:22px;min-height:56px;padding:8px 18px;background:#fff;box-shadow:0 5px 0 #0002;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+header button{background:#ffffff22;color:#fff;box-shadow:none;font-size:18px;display:flex;align-items:center;gap:8px}
+header svg{width:26px;height:26px}
+@media(max-width:520px){header h1{flex-basis:100%;font-size:22px}header button{flex:1;justify-content:center}}
+main{max-width:1120px;margin:0 auto;padding:18px 14px 50px}
+.board{background:var(--card);border-radius:32px;padding:clamp(16px,4vw,36px);box-shadow:0 10px 0 #0e5f99}
+h2{font:600 clamp(34px,6vw,52px)/1.05 Fredoka,sans-serif;margin:0 0 6px}
+.say{display:flex;align-items:center;gap:12px;font-size:clamp(24px,3.6vw,32px);margin:6px 0 16px}
+.say button{flex:none;width:60px;height:60px;padding:0;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.say button svg{width:32px;height:32px}
+svg{display:block;width:100%;height:auto}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
+.tile{position:relative;display:grid;gap:6px;justify-items:center;padding:14px;background:var(--c);border-radius:28px;font-size:24px;text-align:center;line-height:1.1}
+.tile svg{width:110px}
+.tile .st{position:absolute;top:8px;right:10px;width:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.opts{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:10px 0}
+.opt{display:grid;justify-items:center;gap:4px;min-width:130px;padding:12px 16px;background:var(--c,#eaf6fd);font-size:26px}
+.opt svg{width:110px}
+.opt.num{min-width:100px;font-size:48px;font-weight:600}
+.opt.ok{background:var(--ok);color:#fff;animation:pop .5s}
+.wob{animation:wob .45s}
+.hint{animation:glow 1s infinite}
+@keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes glow{50%{box-shadow:0 0 0 8px var(--sun)}}
+.msg{text-align:center;font-size:28px;min-height:40px;margin:8px 0;color:var(--deep);font-weight:600}
+.go{background:var(--sun);font-size:28px;font-weight:600;padding:10px 30px;display:block;margin:16px auto 0}
+.orbit{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:700px){.orbit{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--c);border-radius:28px;padding:16px;text-align:center;font-size:28px}
+.side svg{width:120px;margin:0 auto}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{border:5px dashed #9cc9e6;border-radius:26px;min-height:170px;display:grid;place-items:center;align-content:center;text-align:center;font-size:26px;padding:8px}
+.slot b{font-size:54px;color:#9cc9e6}
+.slot.full{border-style:solid;border-color:var(--c);background:var(--c)}
+.slot svg{width:100px}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.days{grid-template-columns:minmax(0,1fr)}}
+.day{border-radius:28px;overflow:hidden;background:#eaf6fd}
+.day h3{margin:0;padding:10px 16px;font-size:30px;background:var(--c)}
+.blocks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;padding:12px}
+.blocks i{aspect-ratio:1;border-radius:6px}
+.blocks .d{background:var(--sun)}.blocks .n{background:#24344f}
+.day p{margin:0 16px 14px;font-size:22px}
+.cheer{position:fixed;inset:0;display:grid;place-items:center;background:#0006;z-index:9}
+.cheer div{background:#fff;border-radius:36px;padding:28px 40px;text-align:center;animation:pop .6s}
+.cheer svg{width:140px;margin:0 auto}
+.cheer p{font-size:40px;font-weight:600;margin:6px 0 14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
+.mc{min-height:150px;display:grid;place-items:center;align-content:center;background:var(--deep);color:#fff;padding:6px;font-size:22px}
+.mc .back{font-size:60px}
+.mc.up{background:var(--c);color:var(--ink)}
+.mc svg{width:90px}
+.mc.got{animation:pop .5s}
+@media(max-width:600px){.mc{min-height:120px}.mc svg{width:64px}.mc span{font-size:18px}}
+</style></head><body>
+<header><h1>Season fun</h1><button id="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#fff"/></svg>Home</button><button id="voice" aria-pressed="true"></button></header>
+<main><div class="board" id="app"><h2>Season fun</h2><p class="say">Loading…</p></div></main>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+let S={scr:'home',done:{},voice:true};
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#14324a"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#14324a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const STAR='<svg viewBox="-12 -12 24 24"><path d="M0-11 3.2-3.5 11-3.4 4.8 1.6 7 9.5 0 5 -7 9.5-4.8 1.6-11-3.4-3.2-3.5Z" fill="#ffc21a" stroke="#d69500" stroke-width="1"/></svg>';
+const NAME={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'};
+const ORDER=['spring','summer','autumn','winter'];
+
+/* pictures */
+const P={
+spring:`<svg viewBox="-50 -50 100 100"><rect x="-50" y="25" width="100" height="25" fill="#6fcf4a"/><path d="M0 40V0" stroke="#2e8b2e" stroke-width="5"/><path d="M0 22c-14-2-18-12-18-12 12 0 18 12 18 12z" fill="#2e8b2e"/><g fill="#ff7ab8">${[0,72,144,216,288].map(r=>`<circle cy="-14" r="11" transform="translate(0 -8) rotate(${r})"/>`).join('')}</g><circle cy="-8" r="9" fill="#ffd23f"/></svg>`,
+summer:`<svg viewBox="-50 -50 100 100"><rect x="-50" y="20" width="100" height="30" fill="#2f9be0"/><path d="M-50 22q12-8 25 0t25 0 25 0 25 0" fill="none" stroke="#fff" stroke-width="3"/><g stroke="#ffb000" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(r=>`<line y1="-26" y2="-36" transform="translate(0 -12) rotate(${r})"/>`).join('')}</g><circle cy="-12" r="20" fill="#ffe066" stroke="#ff9500" stroke-width="4"/></svg>`,
+autumn:`<svg viewBox="-50 -50 100 100"><rect x="-6" y="0" width="12" height="45" fill="#8a4b1f"/><circle cy="-15" r="30" fill="#f57c2b"/><circle cx="-16" cy="-5" r="16" fill="#e2531b"/><circle cx="18" cy="-22" r="14" fill="#ffb02e"/><path d="M-32 35c-8-6-6-14 0-18 6 4 8 12 0 18z" fill="#e2531b"/><path d="M30 30c-8-6-6-14 0-18 6 4 8 12 0 18z" fill="#ffb02e"/></svg>`,
+winter:`<svg viewBox="-50 -50 100 100"><rect x="-50" y="30" width="100" height="20" fill="#e8f6ff"/><circle cy="18" r="20" fill="#fff" stroke="#a9d6f2" stroke-width="2"/><circle cy="-14" r="14" fill="#fff" stroke="#a9d6f2" stroke-width="2"/><circle cx="-5" cy="-17" r="2" fill="#14324a"/><circle cx="5" cy="-17" r="2" fill="#14324a"/><path d="M0-13l10 3-10 2z" fill="#f57c2b"/><rect x="-14" y="-34" width="28" height="8" fill="#14324a"/><rect x="-9" y="-46" width="18" height="14" fill="#14324a"/><path d="M-14-2h28" stroke="#f0524f" stroke-width="5"/>${[[-38,-30],[34,-38],[-30,0],[38,4]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}</svg>`};
+function earth(r,tilt){return `<g><circle r="${r}" fill="#2a8be0"/><path d="M${-r*.6} ${-r*.4}c${r*.3} ${-r*.4} ${r*.7} ${-r*.1} ${r*.5} ${r*.3}s${-r*.6} ${r*.2} ${-r*.5} ${-r*.3}z" fill="#5cc04a"/><path d="M${r*.1} ${r*.3}c${r*.4} ${-r*.2} ${r*.7} ${r*.2} ${r*.4} ${r*.5}s${-r*.6} 0 ${-r*.4} ${-r*.5}z" fill="#5cc04a"/><g transform="rotate(${tilt})"><line y1="${-r-14}" y2="${r+14}" stroke="#14324a" stroke-width="4" stroke-linecap="round"/><ellipse rx="${r}" ry="${r*.18}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/></g></g>`}
+const sunSvg=(x,y,r)=>`<g transform="translate(${x},${y})"><g stroke="#ffb000" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line y1="${r+6}" y2="${r+18}" transform="rotate(${a})"/>`).join('')}</g><circle r="${r}" fill="#ffcf2e"/><circle cx="-8" cy="-4" r="3" fill="#14324a"/><circle cx="8" cy="-4" r="3" fill="#14324a"/><path d="M-9 7q9 8 18 0" stroke="#14324a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+
+/* voice */
+function say(t){if(!S.voice)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.rate=.85;u.lang='en-US';s.speak(u)}catch(e){}}
+function sayBtn(t){return `<p class="say"><button aria-label="Hear it" data-say="${t.replace(/"/g,'&quot;')}">${SPK}</button><span>${t}</span></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){const v=S.voice;S.voice=true;say(b.dataset.say);S.voice=v}});
+function voiceBtn(){$('#voice').innerHTML=SPK.replace(/#14324a/g,'#fff')+(S.voice?'Read to me: on':'Read to me: off');$('#voice').setAttribute('aria-pressed',S.voice)}
+$('#voice').onclick=()=>{S.voice=!S.voice;voiceBtn();if(!S.voice)try{speechSynthesis.cancel()}catch(e){}};
+$('#home').onclick=()=>show('home');
+
+/* helpers */
+function show(s){S.scr=s;(G[s]||home)();window.scrollTo({top:0,behavior:'smooth'})}
+function wrong(el,box){el.classList.remove('wob');void el.offsetWidth;el.classList.add('wob');const m=box.querySelector('.msg');if(m)m.textContent='Try again!';say('Try again!')}
+function ask(box,q,opts,onOk){
+  const d=document.createElement('div');
+  d.innerHTML=sayBtn(q)+`<div class="opts">${opts.map((o,i)=>`<button class="opt ${o.num?'num':''}" data-i="${i}" style="--c:${o.c||'#eaf6fd'}">${o.pic||''}<span>${o.t}</span></button>`).join('')}</div><p class="msg" aria-live="polite"></p>`;
+  box.append(d);let fin=0,miss=0;
+  d.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||fin)return;const o=opts[+b.dataset.i];
+    if(o.ok){fin=1;b.classList.add('ok');d.querySelector('.msg').textContent=o.yes||'Yes! Great job!';say(o.yes||'Yes! Great job!');onOk&&setTimeout(onOk,900)}
+    else{wrong(b,d);if(++miss>1)d.querySelector(`[data-i="${opts.findIndex(x=>x.ok)}"]`).classList.add('hint')}};
+  say(q);d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function win(id){
+  S.done[id]=1;const c=document.createElement('div');c.className='cheer';
+  c.innerHTML=`<div>${STAR}<p>You got a star!</p><button class="go" id="ag">Play again</button><button class="go" id="hm" style="background:#8fd3ff">Pick a new game</button></div>`;
+  document.body.append(c);say('Great job! You got a star!');
+  c.querySelector('#ag').onclick=()=>{c.remove();show(id)};c.querySelector('#hm').onclick=()=>{c.remove();show('home')};c.querySelector('#hm').focus();
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const GAMES=[
+ {id:'lean',t:'Lean the Earth',c:'#8fd3ff',pic:`<svg viewBox="-50 -50 100 100">${earth(30,23.5)}</svg>`},
+ {id:'wheel',t:'Season circle',c:'#a6e58b',pic:P.spring},
+ {id:'memory',t:'Find the pairs',c:'#ffe27a',pic:`<svg viewBox="-50 -50 100 100"><rect x="-38" y="-30" width="34" height="50" rx="8" fill="#1673b8"/><rect x="4" y="-30" width="34" height="50" rx="8" fill="#1673b8"/><text x="-21" y="5" text-anchor="middle" font-size="28" fill="#fff" font-family="Fredoka">?</text><text x="21" y="5" text-anchor="middle" font-size="28" fill="#fff" font-family="Fredoka">?</text></svg>`},
+ {id:'wear',t:'What do I need?',c:'#ffc58f',pic:null},
+ {id:'bed',t:'Bedtime sky',c:'#c9c3ff',pic:null}];
+const IT={
+hat:`<svg viewBox="-50 -50 100 100"><path d="M-30 15a30 32 0 0 1 60 0z" fill="#f0524f"/><rect x="-34" y="10" width="68" height="14" rx="6" fill="#fff"/><circle cy="-22" r="9" fill="#fff"/></svg>`,
+glasses:`<svg viewBox="-50 -50 100 100"><path d="M-40-4h80" stroke="#14324a" stroke-width="4"/><circle cx="-20" cy="6" r="15" fill="#14324a"/><circle cx="20" cy="6" r="15" fill="#14324a"/><path d="M-5 4q5-5 10 0" stroke="#14324a" stroke-width="4" fill="none"/></svg>`,
+umbrella:`<svg viewBox="-50 -50 100 100"><path d="M-38 0a38 34 0 0 1 76 0q-9-7-19 0-9-7-19 0-10-7-19 0-10-7-19 0z" fill="#ff7ab8"/><path d="M0 0v30a7 7 0 0 1-14 0" stroke="#14324a" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#2f9be0">${[[-30,22],[28,18],[18,38],[-24,40]].map(([x,y])=>`<path d="M${x} ${y-8}q5 7 0 10q-5-3 0-10z"/>`).join('')}</g></svg>`,
+rake:`<svg viewBox="-50 -50 100 100"><path d="M-30 40 25-30" stroke="#8a4b1f" stroke-width="6" stroke-linecap="round"/><path d="M10-42l30 24" stroke="#777" stroke-width="6" stroke-linecap="round"/>${[0,1,2,3].map(i=>`<path d="M${14+i*8} ${-39+i*6.4}l-8 9" stroke="#777" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M-38 30c-8-6-6-14 0-18 6 4 8 12 0 18z" fill="#f57c2b"/></svg>`};
+GAMES[3].pic=IT.hat;
+const win2=(x,y,dark)=>`<svg viewBox="0 0 300 220"><rect width="300" height="220" rx="16" fill="#8a5a3c"/><rect x="20" y="20" width="260" height="180" fill="${dark?'#1b2a4a':'#7fd0ff'}"/>${dark?`<circle cx="210" cy="70" r="24" fill="#fff6c8"/><circle cx="222" cy="62" r="22" fill="#1b2a4a"/>${[[60,50],[110,90],[160,40],[90,150],[240,140],[50,120]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3" fill="#fff"/>`).join('')}`:sunSvg(200,90,26)}<path d="M150 20v180M20 110h260" stroke="#8a5a3c" stroke-width="10"/></svg>`;
+
+/* screens */
+function home(){
+  const n=Object.keys(S.done).length;
+  app.innerHTML=`<div class="hero"><div><h2>Season fun</h2>${sayBtn(n===5?'You are a season star!':'Pick a game!')}<p style="margin:0;font-size:24px">Stars: ${n} of 5</p></div>
+  <svg viewBox="0 0 400 200" aria-hidden="true">${ORDER.map((s,i)=>`<g transform="translate(${10+i*97},20) scale(.9)"><svg width="100" height="100" viewBox="-50 -50 100 100">${P[s].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>`).join('')}<text x="200" y="175" text-anchor="middle" font-size="26" fill="#14324a" font-family="Fredoka">Spring · Summer · Autumn · Winter</text></svg></div>
+  <div class="menu">${GAMES.map(g=>`<button class="tile" data-g="${g.id}" style="--c:${g.c}">${S.done[g.id]?`<span class="st">${STAR}</span>`:''}${g.pic||win2(0,0,1)}<span>${g.t}</span></button>`).join('')}</div>`;
+  app.querySelector('.menu').onclick=e=>{const b=e.target.closest('[data-g]');b&&show(b.dataset.g)};
+}
+const G={
+lean(){
+  app.innerHTML=`<h2>Lean the Earth</h2>${sayBtn('The Earth is tilted. It leans. Tap a button!')}
+  <div class="orbit"><svg id="lsv" viewBox="0 0 600 260"></svg><div class="side" id="side"></div></div>
+  <div class="opts"><button class="opt" id="to" style="--c:var(--summer)">Lean to the Sun</button><button class="opt" id="aw" style="--c:var(--winter)">Lean away</button></div><div id="q"></div>`;
+  const seen=new Set();
+  const draw=to=>{const s=to?'summer':'winter';
+    $('#lsv').innerHTML=`${sunSvg(130,130,60)}<line x1="210" y1="130" x2="400" y2="130" stroke="#ffcf2e" stroke-width="16" opacity=".5"/><g transform="translate(470,130)">${earth(70,to?-23.5:23.5)}<circle cx="${to?-36:-50}" cy="-42" r="9" fill="#f0524f" stroke="#fff" stroke-width="3"/></g><text x="430" y="250" font-size="20" fill="#14324a" font-family="Fredoka">Red dot = us</text>`;
+    $('#side').style.setProperty('--c',`var(--${s})`);$('#side').innerHTML=P[s]+`<p style="margin:6px 0 0">${to?'We lean to the Sun. <b>Summer!</b> Hot!':'We lean away. <b>Winter!</b> Cold!'}</p>`;};
+  const pick=to=>{draw(to);say(to?'We lean to the Sun. Summer! Hot!':'We lean away. Winter! Cold!');seen.add(to);
+    if(seen.size===2&&!$('#q').innerHTML)setTimeout(()=>ask($('#q'),'We lean to the Sun. What season is it?',[{t:'Summer',c:'var(--summer)',pic:P.summer,ok:1,yes:'Yes! Summer!'},{t:'Winter',c:'var(--winter)',pic:P.winter}],()=>win('lean')),1800)};
+  $('#to').onclick=()=>pick(true);$('#aw').onclick=()=>pick(false);
+  draw(true);
+},
+wheel(){
+  app.innerHTML=`<h2>Season circle</h2>${sayBtn('The seasons go round and round. Tap Next!')}
+  <svg id="wh" viewBox="-160 -160 320 320" style="max-width:420px;margin:0 auto"></svg><p class="msg" id="wn" style="font-size:40px"></p><button class="go" id="nx">Next</button><div id="q"></div>`;
+  let k=-1,turns=0;
+  const draw=()=>{$('#wh').innerHTML=ORDER.map((s,i)=>{const a=(i*90-90)*Math.PI/180,x=Math.cos(a)*100,y=Math.sin(a)*100,on=i===k;
+    const r=on?58:48;return `<g transform="translate(${x},${y})"><clipPath id="wc${i}"><circle r="${r}"/></clipPath><circle r="${r}" fill="var(--${s})"/><g clip-path="url(#wc${i})"><g transform="scale(${on?.9:.7})">${P[s].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g><circle r="${r}" fill="none" stroke="${on?'#14324a':'#fff'}" stroke-width="5"/></g>`}).join('')+
+    `<path d="M-30-6a32 32 0 0 1 54-12m0 0-2-12m2 12-12 2" stroke="#14324a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 6a32 32 0 0 1-54 12m0 0 2 12m-2-12 12-2" stroke="#14324a" stroke-width="4" fill="none" stroke-linecap="round"/>`};
+  draw();
+  $('#nx').onclick=()=>{k=(k+1)%4;turns++;draw();$('#wn').textContent=NAME[ORDER[k]];say(NAME[ORDER[k]]);
+    if(turns===5){$('#nx').hidden=true;setTimeout(()=>ask($('#q'),'After winter comes…',[{t:'Spring',c:'var(--spring)',pic:P.spring,ok:1,yes:'Yes! Spring comes again!'},{t:'Summer',c:'var(--summer)',pic:P.summer},{t:'Autumn',c:'var(--autumn)',pic:P.autumn}],()=>win('wheel')),900)}};
+},
+memory(){
+  const cards=shuffle([...ORDER,...ORDER]);
+  app.innerHTML=`<h2>Find the pairs</h2>${sayBtn('Tap two cards. Find two that match!')}<div class="mem" id="mem">${cards.map((s,i)=>`<button class="mc" data-i="${i}" aria-label="Card ${i+1}"><span class="back">?</span></button>`).join('')}</div><p class="msg" aria-live="polite"></p>`;
+  let open=[],got=0,lock=0;
+  $('#mem').onclick=e=>{const b=e.target.closest('.mc');if(!b||lock||b.classList.contains('up'))return;const s=cards[+b.dataset.i];
+    b.classList.add('up');b.style.setProperty('--c',`var(--${s})`);b.innerHTML=P[s]+`<span>${NAME[s]}</span>`;say(NAME[s]);open.push(b);
+    if(open.length===2){const[a,c]=open;open=[];
+      if(cards[+a.dataset.i]===cards[+c.dataset.i]){a.classList.add('got');c.classList.add('got');got++;app.querySelector('.msg').textContent='A pair!';setTimeout(()=>say('A pair! '+NAME[s]),600);if(got===4)setTimeout(()=>win('memory'),1500)}
+      else{lock=1;app.querySelector('.msg').textContent='Not a pair. Try again!';setTimeout(()=>{[a,c].forEach(x=>{x.classList.remove('up');x.innerHTML='<span class="back">?</span>'});lock=0;app.querySelector('.msg').textContent=''},1300)}}};
+},
+wear(){
+  app.innerHTML=`<h2>What do I need?</h2><div id="q"></div>`;
+  const R=shuffle([['winter','It is winter. It is cold! What do I wear?','hat','Yes! A warm hat!'],['summer','It is summer. The Sun is bright! What do I wear?','glasses','Yes! Sunglasses!'],['spring','It is spring. It rains a lot! What do I need?','umbrella','Yes! An umbrella!'],['autumn','It is autumn. Leaves fall! What do I need?','rake','Yes! A rake for the leaves!']]);
+  const LB={hat:'Warm hat',glasses:'Sunglasses',umbrella:'Umbrella',rake:'Rake'};
+  const round=i=>{if(i===4)return win('wear');const [s,q,a,y]=R[i],box=$('#q');
+    box.innerHTML=`<div class="side" style="--c:var(--${s});max-width:260px;margin:0 auto">${P[s]}<b>${NAME[s]}</b></div>`;
+    const wrongs=shuffle(Object.keys(IT).filter(k=>k!==a)).slice(0,2);
+    ask(box,q,shuffle([a,...wrongs]).map(k=>({t:LB[k],pic:IT[k],ok:k===a,yes:y})),()=>round(i+1))};
+  round(0);
+},
+bed(){
+  app.innerHTML=`<h2>Bedtime sky</h2>${sayBtn('It is time for bed. Look out the window!')}
+  <div class="days"><div class="day" style="--c:var(--summer)"><h3>Summer bedtime</h3>${win2(0,0,0)}<p>The Sun is still up! Long day.</p></div>
+  <div class="day" style="--c:var(--winter)"><h3>Winter bedtime</h3>${win2(0,0,1)}<p>It is dark! Short day.</p></div></div><div id="q"></div>`;
+  setTimeout(()=>ask($('#q'),'Winter bedtime. Is it light or dark?',[{t:'Light',pic:win2(0,0,0)},{t:'Dark',pic:win2(0,0,1),ok:1,yes:'Yes! Dark! Winter days are short.'}],()=>
+    ask($('#q'),'Which season has a long day?',[{t:'Summer',c:'var(--summer)',pic:P.summer,ok:1,yes:'Yes! Summer has long days!'},{t:'Winter',c:'var(--winter)',pic:P.winter}],()=>win('bed'))),3000);
+}};
+voiceBtn();
+const h=window.claude?.hot;
+h?.snapshot(()=>({scr:S.scr,done:S.done,voice:S.voice}));
+const start=d=>{if(d&&d.done)S={scr:G[d.scr]?d.scr:'home',done:d.done,voice:d.voice!==false};voiceBtn();show(S.scr)};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body></html>
